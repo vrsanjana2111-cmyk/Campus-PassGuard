@@ -6,6 +6,7 @@ import { z } from "zod";
 export const requests = pgTable("requests", {
   id: serial("id").primaryKey(),
   type: varchar("type", { length: 20 }).notNull(), // 'gatepass' | 'outpass'
+  gender: varchar("gender", { length: 10 }).notNull(), // 'boy' | 'girl'
   studentName: text("student_name").notNull(),
   class: text("class").notNull(),
   branch: text("branch").notNull(),

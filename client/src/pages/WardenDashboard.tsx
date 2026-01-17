@@ -4,9 +4,11 @@ import { RequestCard } from "@/components/RequestCard";
 import { Loader2, Filter } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useState } from "react";
+import { useAuthStore } from "@/hooks/use-auth";
 
 export default function WardenDashboard() {
-  const { data: requests, isLoading } = useRequests({ role: 'warden' });
+  const { gender } = useAuthStore();
+  const { data: requests, isLoading } = useRequests({ role: 'warden', gender: gender || undefined });
   const [activeTab, setActiveTab] = useState("all");
 
   const filteredRequests = requests?.filter(req => {
@@ -18,7 +20,7 @@ export default function WardenDashboard() {
   }) || [];
 
   return (
-    <Layout title="Warden Dashboard">
+    <Layout title={`${gender === 'girl' ? 'Girls' : 'Boys'} Hostel - Warden Dashboard`}>
       <div className="space-y-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>

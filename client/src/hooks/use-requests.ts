@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
 import { type InsertRequest, type Request } from "@shared/schema";
 
-export function useRequests(filters?: { role?: 'student' | 'faculty' | 'warden'; type?: 'gatepass' | 'outpass' }) {
+export function useRequests(filters?: { role?: 'student' | 'faculty' | 'warden'; type?: 'gatepass' | 'outpass'; gender?: 'boy' | 'girl' }) {
   const queryKey = [api.requests.list.path, filters];
   return useQuery({
     queryKey,
@@ -10,6 +10,7 @@ export function useRequests(filters?: { role?: 'student' | 'faculty' | 'warden';
       const params = new URLSearchParams();
       if (filters?.role) params.append('role', filters.role);
       if (filters?.type) params.append('type', filters.type);
+      if (filters?.gender) params.append('gender', filters.gender);
       
       const url = `${api.requests.list.path}?${params.toString()}`;
       const res = await fetch(url);

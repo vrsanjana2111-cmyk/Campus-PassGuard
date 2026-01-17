@@ -40,6 +40,7 @@ export const api = {
       input: z.object({
         role: z.enum(['student', 'faculty', 'warden']).optional(),
         type: z.enum(['gatepass', 'outpass']).optional(),
+        gender: z.enum(['boy', 'girl']).optional(),
       }).optional(),
       responses: {
         200: z.array(z.custom<typeof requests.$inferSelect>()),

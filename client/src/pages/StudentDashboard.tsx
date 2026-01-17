@@ -14,6 +14,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { useAuthStore } from "@/hooks/use-auth";
 
 // Schema for the form
 const formSchema = z.object({
@@ -30,12 +31,13 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>;
 
 export default function StudentDashboard() {
-  const { data: requests, isLoading } = useRequests({ role: 'student' });
+  const { gender } = useAuthStore();
+  const { data: requests, isLoading } = useRequests({ role: 'student', gender: gender || undefined });
   const [requestType, setRequestType] = useState<'gatepass' | 'outpass' | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   
   return (
-    <Layout title="Request History">
+    <Layout title={`${gender === 'girl' ? 'Girls' : 'Boys'} Portal - Request History`}>
       <div className="flex flex-col md:flex-row gap-8 mb-8">
         {/* Action Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
@@ -123,8 +125,12 @@ export default function StudentDashboard() {
 }
 
 function RequestForm({ type, onSuccess }: { type: 'gatepass' | 'outpass'; onSuccess: () => void }) {
+  const { gender } = useAuthStore();
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
-    resolver: zodResolver(formSchema)
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      hostel: gender === 'girl' ? 'Girls Hostel ' : 'Boys Hostel '
+    }
   });
   const [photo, setPhoto] = useState<File | null>(null);
   const uploadPhoto = useUploadPhoto();
@@ -143,6 +149,7 @@ function RequestForm({ type, onSuccess }: { type: 'gatepass' | 'outpass'; onSucc
       await createRequest.mutateAsync({
         ...data,
         type,
+        gender: gender || 'boy',
         photoUrl: url,
         status: 'pending',
         facultyStatus: type === 'gatepass' ? 'pending' : 'not_required',
@@ -187,7 +194,7 @@ function RequestForm({ type, onSuccess }: { type: 'gatepass' | 'outpass'; onSucc
 
         <div className="space-y-2">
           <Label>Hostel Name</Label>
-          <Input {...register("hostel")} placeholder="Block A" />
+          <Input {...register("hostel")} placeholder={gender === 'girl' ? "Girls Hostel Block A" : "Boys Hostel Block A"} />
           {errors.hostel && <span className="text-xs text-destructive">{errors.hostel.message}</span>}
         </div>
 

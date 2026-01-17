@@ -21,7 +21,7 @@ export class DatabaseStorage implements IStorage {
     return request;
   }
 
-  async getRequests(role?: 'student' | 'faculty' | 'warden', type?: 'gatepass' | 'outpass'): Promise<Request[]> {
+  async getRequests(role?: 'student' | 'faculty' | 'warden', type?: 'gatepass' | 'outpass', gender?: 'boy' | 'girl'): Promise<Request[]> {
     let query = db.select().from(requests).$dynamic();
 
     // Filters
@@ -29,20 +29,13 @@ export class DatabaseStorage implements IStorage {
       query = query.where(eq(requests.type, type));
     }
 
+    if (gender) {
+      query = query.where(eq(requests.gender, gender));
+    }
+
     if (role === 'faculty') {
-      // Faculty only sees Gatepass requests (and only pending or relevant ones, but simpler to show all Gatepass)
       query = query.where(eq(requests.type, 'gatepass'));
     } 
-    // Warden sees all, or can filter by type in the UI. 
-    // Student typically sees their own, but since we don't have user IDs, we might show all or let them filter by phone/name in UI.
-    // For MVP/Privacy "lite", maybe we restrict student list?
-    // The prompt says "privacy should be maintained".
-    // Without auth, showing ALL requests to students is a privacy breach.
-    // However, without a User ID, I can't filter by "me".
-    // I will implement a basic "List all" for now but in a real app this needs Auth.
-    // Given the prompt "enter details... notify student", and "privacy", 
-    // I'll assume the student portal "Check Status" might search by ID or Mobile.
-    // For now, list all sorted by date.
     
     return await query.orderBy(desc(requests.createdAt));
   }

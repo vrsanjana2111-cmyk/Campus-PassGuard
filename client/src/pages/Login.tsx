@@ -4,18 +4,21 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { GraduationCap, Shield, User, ChevronLeft } from "lucide-react";
+import { GraduationCap, Shield, User, ChevronLeft, ArrowRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 export default function Login() {
   const [selectedRole, setSelectedRole] = useState<'student' | 'faculty' | 'warden' | null>(null);
   const [passcode, setPasscode] = useState("");
+  const [gender, setGender] = useState<'boy' | 'girl'>('boy');
   const login = useLogin();
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRole) return;
-    login.mutate({ role: selectedRole, passcode });
+    login.mutate({ role: selectedRole, passcode, gender: selectedRole === 'faculty' ? undefined : gender });
   };
 
   return (
@@ -95,9 +98,41 @@ export default function Login() {
                     <p className="text-sm text-muted-foreground">Please enter your secure passcode</p>
                   </div>
 
-                  <form onSubmit={handleLogin} className="space-y-4">
+                  <form onSubmit={handleLogin} className="space-y-6">
+                    {selectedRole !== 'faculty' && (
+                      <div className="space-y-3">
+                        <Label className="text-sm font-semibold">Select Hostel Category</Label>
+                        <RadioGroup 
+                          defaultValue="boy" 
+                          onValueChange={(v) => setGender(v as 'boy' | 'girl')}
+                          className="grid grid-cols-2 gap-4"
+                        >
+                          <div>
+                            <RadioGroupItem value="boy" id="boy" className="peer sr-only" />
+                            <Label
+                              htmlFor="boy"
+                              className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                            >
+                              <span className="text-sm font-medium">Boys Hostel</span>
+                            </Label>
+                          </div>
+                          <div>
+                            <RadioGroupItem value="girl" id="girl" className="peer sr-only" />
+                            <Label
+                              htmlFor="girl"
+                              className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                            >
+                              <span className="text-sm font-medium">Girls Hostel</span>
+                            </Label>
+                          </div>
+                        </RadioGroup>
+                      </div>
+                    )}
+
                     <div className="space-y-2">
+                      <Label htmlFor="passcode" className="text-sm font-semibold">Secure Passcode</Label>
                       <Input
+                        id="passcode"
                         type="password"
                         placeholder="Enter passcode"
                         value={passcode}

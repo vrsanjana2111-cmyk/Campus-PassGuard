@@ -52,7 +52,8 @@ export async function registerRoutes(
   app.get(api.requests.list.path, async (req, res) => {
     const role = req.query.role as 'student' | 'faculty' | 'warden' | undefined;
     const type = req.query.type as 'gatepass' | 'outpass' | undefined;
-    const requests = await storage.getRequests(role, type);
+    const gender = req.query.gender as 'boy' | 'girl' | undefined;
+    const requests = await storage.getRequests(role, type, gender);
     res.json(requests);
   });
 

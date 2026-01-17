@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { CheckCircle2, XCircle, Clock, MapPin, Calendar, Phone, Home, User } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, MapPin, Calendar, Phone, Home, User, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useAuthStore } from "@/hooks/use-auth";
 import { useUpdateStatus } from "@/hooks/use-requests";
@@ -21,6 +21,7 @@ export function RequestCard({ request }: RequestCardProps) {
   const updateStatus = useUpdateStatus();
   const [rejectReason, setRejectReason] = useState("");
   const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
+  const [showSensitive, setShowSensitive] = useState(false);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -59,6 +60,13 @@ export function RequestCard({ request }: RequestCardProps) {
     });
   };
 
+  // Sensitive data masking
+  const maskText = (text: string | null | undefined, visibleChars = 2) => {
+    if (!text) return "N/A";
+    if (showSensitive || role !== 'student') return text;
+    return text.substring(0, visibleChars) + "•".repeat(text.length - visibleChars);
+  };
+
   return (
     <Card className="overflow-hidden border-border/50 shadow-sm hover:shadow-md transition-shadow duration-300">
       <CardHeader className="bg-muted/30 pb-4 border-b border-border/50">
@@ -69,7 +77,12 @@ export function RequestCard({ request }: RequestCardProps) {
               <AvatarFallback><User className="w-6 h-6" /></AvatarFallback>
             </Avatar>
             <div>
-              <h3 className="font-bold text-lg font-display">{request.studentName}</h3>
+              <div className="flex items-center gap-2">
+                <h3 className="font-bold text-lg font-display">{request.studentName}</h3>
+                <Badge variant="outline" className={`text-[10px] h-4 ${request.gender === 'girl' ? 'bg-pink-50 text-pink-600 border-pink-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
+                  {request.gender === 'girl' ? 'Girl' : 'Boy'}
+                </Badge>
+              </div>
               <p className="text-sm text-muted-foreground">{request.branch} • {request.class}</p>
             </div>
           </div>
@@ -89,13 +102,25 @@ export function RequestCard({ request }: RequestCardProps) {
             <Clock className="w-4 h-4" />
             <span className="font-medium text-foreground">{request.duration}</span>
           </div>
-          <div className="flex items-center gap-2 text-muted-foreground">
+          <div className="flex items-center gap-2 text-muted-foreground relative group">
             <Phone className="w-4 h-4" />
-            <span className="font-medium text-foreground">{request.mobile}</span>
+            <span className="font-medium text-foreground">{maskText(request.mobile, 3)}</span>
+            {role === 'student' && (
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-4 w-4 ml-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                onClick={() => setShowSensitive(!showSensitive)}
+              >
+                {showSensitive ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+              </Button>
+            )}
           </div>
           <div className="flex items-center gap-2 text-muted-foreground">
             <Home className="w-4 h-4" />
-            <span className="font-medium text-foreground truncate">{request.hostel} {request.room && `• Room ${request.room}`}</span>
+            <span className="font-medium text-foreground truncate">
+              {maskText(request.hostel, 5)} {request.room && `• R ${maskText(request.room, 1)}`}
+            </span>
           </div>
         </div>
 

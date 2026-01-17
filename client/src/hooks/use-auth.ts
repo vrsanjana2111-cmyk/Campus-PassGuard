@@ -9,8 +9,9 @@ type Role = 'student' | 'faculty' | 'warden';
 
 interface AuthState {
   role: Role | null;
+  gender: 'boy' | 'girl' | null;
   isAuthenticated: boolean;
-  login: (role: Role) => void;
+  login: (role: Role, gender?: 'boy' | 'girl') => void;
   logout: () => void;
 }
 
@@ -20,9 +21,10 @@ export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       role: null,
+      gender: null,
       isAuthenticated: false,
-      login: (role) => set({ role, isAuthenticated: true }),
-      logout: () => set({ role: null, isAuthenticated: false }),
+      login: (role, gender) => set({ role, gender: gender || null, isAuthenticated: true }),
+      logout: () => set({ role: null, gender: null, isAuthenticated: false }),
     }),
     {
       name: 'vtu-permission-auth',
@@ -36,7 +38,7 @@ export function useLogin() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async ({ role, passcode }: { role: Role; passcode: string }) => {
+    mutationFn: async ({ role, passcode, gender }: { role: Role; passcode: string; gender?: 'boy' | 'girl' }) => {
       const res = await fetch(api.auth.login.path, {
         method: api.auth.login.method,
         headers: { 'Content-Type': 'application/json' },
@@ -48,13 +50,14 @@ export function useLogin() {
         throw new Error('Login failed');
       }
       
-      return await res.json();
+      const data = await res.json();
+      return { ...data, gender };
     },
     onSuccess: (data, variables) => {
-      login(variables.role);
+      login(variables.role, variables.gender);
       toast({
         title: "Welcome back",
-        description: `Logged in as ${variables.role}`,
+        description: `Logged in as ${variables.role}${variables.gender ? ` (${variables.gender === 'boy' ? 'Boys' : 'Girls'} Portal)` : ''}`,
       });
       
       // Redirect based on role
